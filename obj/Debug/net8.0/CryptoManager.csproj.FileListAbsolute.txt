@@ -1,0 +1,12 @@
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.csproj.AssemblyReference.cache
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.GeneratedMSBuildEditorConfig.editorconfig
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.AssemblyInfoInputs.cache
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.AssemblyInfo.cs
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.csproj.CoreCompileInputs.cache
+/Users/jihun/Dev/CryptoManager/bin/Debug/net8.0/CryptoManager.deps.json
+/Users/jihun/Dev/CryptoManager/bin/Debug/net8.0/CryptoManager.dll
+/Users/jihun/Dev/CryptoManager/bin/Debug/net8.0/CryptoManager.pdb
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.dll
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/refint/CryptoManager.dll
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/CryptoManager.pdb
+/Users/jihun/Dev/CryptoManager/obj/Debug/net8.0/ref/CryptoManager.dll
