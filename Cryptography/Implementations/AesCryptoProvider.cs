@@ -71,24 +71,19 @@ public class AesCryptoProvider : ICryptoProvider
             throw new ArgumentNullException(nameof(encryptedText));
         }
 
+        // 암호화된 형식이 아니면 평문 그대로 반환
+        if (!IsEncryptedFormat(encryptedText))
+        {
+            return encryptedText;
+        }
+
         try
         {
             // Parse format: "IV:EncryptedData"
             var parts = encryptedText.Split(':');
-            if (parts.Length != 2)
-            {
-                throw new InvalidEncryptedDataException(
-                    $"Invalid encrypted data format. Expected 'IV:EncryptedData', but got {parts.Length} part(s).");
-            }
 
             byte[] iv = Convert.FromBase64String(parts[0]);
             byte[] encryptedBytes = Convert.FromBase64String(parts[1]);
-
-            if (iv.Length != 16)
-            {
-                throw new InvalidEncryptedDataException(
-                    $"Invalid IV size. Expected 16 bytes, but got {iv.Length} bytes.");
-            }
 
             using var aes = Aes.Create();
             aes.Key = _key;
@@ -142,6 +137,43 @@ public class AesCryptoProvider : ICryptoProvider
         catch (Exception ex)
         {
             throw new EncryptionKeyException("Failed to derive encryption key from password.", ex);
+        }
+    }
+
+    /// <summary>
+    /// Checks if the text is in encrypted format (IV:EncryptedData).
+    /// </summary>
+    /// <param name="text">The text to check.</param>
+    /// <returns>True if the text appears to be encrypted, false otherwise.</returns>
+    private static bool IsEncryptedFormat(string text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var parts = text.Split(':');
+        if (parts.Length != 2)
+        {
+            return false;
+        }
+
+        try
+        {
+            // IV는 Base64로 인코딩된 16바이트여야 함
+            var iv = Convert.FromBase64String(parts[0]);
+            if (iv.Length != 16)
+            {
+                return false;
+            }
+
+            // EncryptedData도 유효한 Base64여야 함
+            Convert.FromBase64String(parts[1]);
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 }

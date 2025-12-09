@@ -1,26 +1,36 @@
 {
   "format": 1,
   "restore": {
-    "/Users/jihun/Dev/CryptoManager/CryptoManager.csproj": {}
+    "D:\\tmp\\CryptoManager\\jihunhun\\CryptoManager\\CryptoManager.csproj": {}
   },
   "projects": {
-    "/Users/jihun/Dev/CryptoManager/CryptoManager.csproj": {
+    "D:\\tmp\\CryptoManager\\jihunhun\\CryptoManager\\CryptoManager.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/jihun/Dev/CryptoManager/CryptoManager.csproj",
+        "projectUniqueName": "D:\\tmp\\CryptoManager\\jihunhun\\CryptoManager\\CryptoManager.csproj",
         "projectName": "CryptoManager",
-        "projectPath": "/Users/jihun/Dev/CryptoManager/CryptoManager.csproj",
-        "packagesPath": "/Users/jihun/.nuget/packages/",
-        "outputPath": "/Users/jihun/Dev/CryptoManager/obj/",
+        "projectPath": "D:\\tmp\\CryptoManager\\jihunhun\\CryptoManager\\CryptoManager.csproj",
+        "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+        "outputPath": "D:\\tmp\\CryptoManager\\jihunhun\\CryptoManager\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files (x86)\\Microsoft\\Xamarin\\NuGet\\"
+        ],
         "configFilePaths": [
-          "/Users/jihun/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Xamarin.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
         ],
         "sources": {
-          "file:///Users/jihun/Dev/LocalNuget": {},
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
+          "D:\\LocalNuget": {},
+          "http://192.168.0.39:2455/v3/index.json": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -38,8 +48,7 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.300"
+        }
       },
       "frameworks": {
         "net8.0": {
@@ -82,7 +91,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/Users/jihun/.dotnet/sdk/9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.416/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

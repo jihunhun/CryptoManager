@@ -10,7 +10,7 @@
     <projectUrl>https://github.com/yourusername/CryptoManager</projectUrl>
     <description>A comprehensive cryptography management package for .NET 8.0 applications providing AES256 encryption, SHA512 hashing, connection string encryption, and attribute-based data encryption.</description>
     <tags>cryptography encryption aes256 sha512 security data-protection</tags>
-    <repository type="git" url="https://github.com/yourusername/CryptoManager" />
+    <repository type="git" url="https://github.com/yourusername/CryptoManager" commit="baa7f923b9cb6654056bfaff3304485fed3b5184" />
     <dependencies>
       <group targetFramework="net8.0">
         <dependency id="Microsoft.Extensions.Configuration.Abstractions" version="8.0.0" exclude="Build,Analyzers" />
@@ -22,7 +22,7 @@
     </dependencies>
   </metadata>
   <files>
-    <file src="/Users/jihun/Dev/CryptoManager/bin/Debug/net8.0/CryptoManager.dll" target="lib/net8.0/CryptoManager.dll" />
-    <file src="/Users/jihun/Dev/CryptoManager/README.md" target="/README.md" />
+    <file src="D:\tmp\CryptoManager\jihunhun\CryptoManager\bin\Debug\net8.0\CryptoManager.dll" target="lib\net8.0\CryptoManager.dll" />
+    <file src="D:\tmp\CryptoManager\jihunhun\CryptoManager\README.md" target="\README.md" />
   </files>
 </package>
