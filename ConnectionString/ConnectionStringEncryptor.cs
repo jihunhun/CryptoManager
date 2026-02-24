@@ -220,4 +220,40 @@ public class ConnectionStringEncryptor : IConnectionStringEncryptor
             throw new CryptoException($"Failed to save to appsettings.json at path: {_appSettingsPath}", ex);
         }
     }
+
+    /// <inheritdoc />
+    public string Encrypt(string plainText)
+    {
+        if (string.IsNullOrWhiteSpace(plainText))
+        {
+            throw new ArgumentNullException(nameof(plainText));
+        }
+
+        var encrypted = _cryptoProvider.Encrypt(plainText);
+        return EncryptionDetector.AddPrefix(encrypted);
+    }
+
+    /// <inheritdoc />
+    public string Decrypt(string encryptedText)
+    {
+        if (string.IsNullOrWhiteSpace(encryptedText))
+        {
+            return encryptedText;
+        }
+
+        if (EncryptionDetector.IsEncrypted(encryptedText))
+        {
+            var encryptedValue = EncryptionDetector.RemovePrefix(encryptedText);
+            return _cryptoProvider.Decrypt(encryptedValue);
+        }
+
+        // Not encrypted - return as-is
+        return encryptedText;
+    }
+
+    /// <inheritdoc />
+    public bool IsEncrypted(string text)
+    {
+        return EncryptionDetector.IsEncrypted(text);
+    }
 }

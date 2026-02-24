@@ -32,4 +32,29 @@ public interface IConnectionStringEncryptor
     /// <exception cref="ArgumentNullException">Thrown when parameters are null.</exception>
     /// <exception cref="CryptoException">Thrown when encryption fails.</exception>
     void EncryptAndSaveConnectionString(string configPath, string plainTextConnectionString);
+
+    /// <summary>
+    /// Encrypts a plaintext string with ENC: prefix.
+    /// </summary>
+    /// <param name="plainText">The plaintext string to encrypt.</param>
+    /// <returns>The encrypted string with ENC: prefix.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when plainText is null.</exception>
+    /// <exception cref="CryptoException">Thrown when encryption fails.</exception>
+    string Encrypt(string plainText);
+
+    /// <summary>
+    /// Decrypts an encrypted string. If the string has ENC: prefix, decrypts it.
+    /// If the string is plaintext (no prefix), returns it as-is.
+    /// </summary>
+    /// <param name="encryptedText">The encrypted string or plaintext.</param>
+    /// <returns>The decrypted plaintext string.</returns>
+    /// <exception cref="CryptoException">Thrown when decryption fails.</exception>
+    string Decrypt(string encryptedText);
+
+    /// <summary>
+    /// Checks if a string is encrypted (has ENC: prefix).
+    /// </summary>
+    /// <param name="text">The string to check.</param>
+    /// <returns>True if the string is encrypted, false otherwise.</returns>
+    bool IsEncrypted(string text);
 }
