@@ -1,16 +1,22 @@
-# CryptoManager
+# CryptoManager v2.0
 
-A comprehensive cryptography management package for .NET 8.0 applications providing AES256 encryption, SHA512 hashing, automatic connection string encryption, and attribute-based data encryption.
+A **pure entity encryption** library for .NET 8.0 applications.  
+Provides AES-256 encryption, SHA-512 hashing, and attribute-based automatic field encryption/decryption for model objects.
+
+> **v2.0 Breaking Change**: Connection string encryption has been moved to [`CoreDAL.Security`](https://github.com/your-repo/CoreDAL) (`IConnectionStringProtector`).  
+> Use the `CoreDAL` package for DB connection string management. `CryptoManager` now focuses exclusively on **entity field encryption** — protecting sensitive data stored in your database.
+
+---
 
 ## Features
 
-- **AES-256 Encryption**: Secure encryption with CBC mode and PKCS7 padding
-- **SHA-512 Hashing**: Cryptographic hashing for passwords and sensitive data
-- **Connection String Encryption**: Automatic encryption of connection strings in appsettings.json
-- **Attribute-Based Data Encryption**: Encrypt/decrypt object properties with `[Encrypted]` attribute
-- **Type Support**: string, int, long, decimal, DateTime
-- **Dependency Injection**: Full ASP.NET Core DI integration
-- **Thread-Safe**: Concurrent metadata caching for optimal performance
+- **AES-256 Encryption** (`ICryptoProvider`): CBC mode, PKCS7 padding, random IV per operation
+- **SHA-512 Hashing** (`IHashProvider`): Password hashing with verification
+- **Attribute-Based Object Encryption** (`IDataEncryptor`): Encrypt/decrypt object properties using `[Encrypted]`
+- **Supported Types**: `string`, `int`, `long`, `decimal`, `DateTime`
+- **Thread-Safe**: Reflection metadata caching with `ConcurrentDictionary`
+
+---
 
 ## Installation
 
@@ -18,293 +24,308 @@ A comprehensive cryptography management package for .NET 8.0 applications provid
 dotnet add package CryptoManager
 ```
 
+---
+
 ## Quick Start
 
-### 1. Basic Setup
+### 1. Register in Program.cs
 
 ```csharp
-// Program.cs
 var builder = WebApplication.CreateBuilder(args);
 
-// Add CryptoManager with direct key
-builder.Services.AddCryptoManager("my-secret-key-at-least-16-chars");
+// Register with a direct key
+builder.Services.AddCryptoManager("my-secret-key-min-16-chars");
 
-// Or from environment variable
-builder.Services.AddCryptoManagerFromEnvironment("CRYPTO_ENCRYPTION_KEY");
-
-// Or from appsettings.json
-builder.Services.AddCryptoManager(builder.Configuration, "CryptoOptions");
+// Or from an environment variable
+// builder.Services.AddCryptoManagerFromEnvironment("CRYPTO_ENCRYPTION_KEY");
 
 var app = builder.Build();
 ```
 
-### 2. Configuration (appsettings.json)
+---
 
-```json
-{
-  "CryptoOptions": {
-    "EncryptionKey": "your-encryption-key-here",
-    "UseFixedIV": false,
-    "EnableAutoConnectionStringEncryption": true,
-    "ConnectionStringConfigPath": "ConnectionStrings:Default"
-  },
-  "ConnectionStrings": {
-    "Default": "Server=localhost;Database=MyDb;User=sa;Password=1234"
-  }
-}
+## Registration Options
+
+### Option 1: Direct Key
+
+```csharp
+builder.Services.AddCryptoManager("my-secret-key-min-16-chars");
 ```
+
+### Option 2: Environment Variable
+
+```csharp
+builder.Services.AddCryptoManagerFromEnvironment("CRYPTO_ENCRYPTION_KEY");
+```
+
+```bash
+# macOS/Linux
+export CRYPTO_ENCRYPTION_KEY="my-secret-key-min-16-chars"
+
+# Windows
+set CRYPTO_ENCRYPTION_KEY=my-secret-key-min-16-chars
+```
+
+### Option 3: With Additional Options
+
+```csharp
+builder.Services.AddCryptoManager("my-secret-key", options =>
+{
+    options.UseFixedIV = false;  // default: random IV per operation (recommended)
+});
+```
+
+---
 
 ## Usage Examples
 
-### Connection String Encryption
+### Attribute-Based Object Encryption (Recommended)
 
-The connection string will be automatically encrypted on first run:
-
-```csharp
-public class MyService
-{
-    private readonly IConnectionStringEncryptor _encryptor;
-
-    public MyService(IConnectionStringEncryptor encryptor)
-    {
-        _encryptor = encryptor;
-    }
-
-    public void Connect()
-    {
-        // Returns decrypted connection string
-        var connectionString = _encryptor.GetDecryptedConnectionString("ConnectionStrings:Default");
-
-        // Use connection string...
-    }
-}
-```
-
-**After first run, appsettings.json will look like:**
-
-```json
-{
-  "ConnectionStrings": {
-    "Default": "ENC:aGVsbG8=:ZW5jcnlwdGVkZGF0YQ=="
-  }
-}
-```
-
-### Data Encryption with [Encrypted] Attribute
+Apply `[Encrypted]` to sensitive properties and let `IDataEncryptor` handle the rest.
 
 ```csharp
+using CryptoManager.Core.Attributes;
+
 public class User
 {
     public int Id { get; set; }
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;  // not encrypted
 
     [Encrypted]
-    public string Email { get; set; }
+    public string Email { get; set; } = string.Empty;
 
     [Encrypted]
-    public string PhoneNumber { get; set; }
+    public string PhoneNumber { get; set; } = string.Empty;
 
     [Encrypted]
-    public string SSN { get; set; }  // Social Security Number
+    public string SSN { get; set; } = string.Empty;
+
+    [Encrypted]
+    public DateTime BirthDate { get; set; }
 }
+```
+
+```csharp
+using CryptoManager.Data;
 
 public class UserRepository
 {
     private readonly IDataEncryptor _encryptor;
-    private readonly IDbConnection _connection;
+    private readonly IDbConnection _db;
 
-    public UserRepository(IDataEncryptor encryptor, IDbConnection connection)
+    public UserRepository(IDataEncryptor encryptor, IDbConnection db)
     {
         _encryptor = encryptor;
-        _connection = connection;
+        _db = db;
     }
 
-    public async Task<int> InsertUser(User user)
+    public async Task InsertAsync(User user)
     {
-        // Encrypt before saving to database
-        var encryptedUser = _encryptor.EncryptObject(user);
-
-        return await _connection.ExecuteAsync(
-            "INSERT INTO Users (Name, Email, PhoneNumber, SSN) VALUES (@Name, @Email, @PhoneNumber, @SSN)",
-            encryptedUser
-        );
+        // Automatically encrypts all [Encrypted] properties
+        var encrypted = _encryptor.EncryptObject(user);
+        await _db.ExecuteAsync("INSERT INTO Users ...", encrypted);
     }
 
-    public async Task<User> GetUser(int id)
+    public async Task<User?> GetAsync(int id)
     {
-        // Retrieve encrypted data from database
-        var user = await _connection.QueryFirstOrDefaultAsync<User>(
-            "SELECT * FROM Users WHERE Id = @Id",
-            new { Id = id }
-        );
+        var row = await _db.QueryFirstOrDefaultAsync<User>(
+            "SELECT * FROM Users WHERE Id = @Id", new { Id = id });
 
-        // Decrypt before returning
-        return _encryptor.DecryptObject(user);
+        // Automatically decrypts all [Encrypted] properties
+        return row != null ? _encryptor.DecryptObject(row) : null;
     }
 
-    public async Task<List<User>> GetAllUsers()
+    public async Task<IEnumerable<User>> GetAllAsync()
     {
-        var users = await _connection.QueryAsync<User>("SELECT * FROM Users");
-
-        // Decrypt collection
-        return _encryptor.DecryptObjects(users).ToList();
+        var rows = await _db.QueryAsync<User>("SELECT * FROM Users");
+        return _encryptor.DecryptObjects(rows);  // Decrypt collection in one call
     }
 }
 ```
 
-### Direct Encryption/Decryption
+### Direct Encryption/Decryption (ICryptoProvider)
 
 ```csharp
-public class SecurityService
+using CryptoManager.Cryptography.Interfaces;
+
+public class TokenService
 {
-    private readonly ICryptoProvider _cryptoProvider;
-    private readonly IHashProvider _hashProvider;
+    private readonly ICryptoProvider _crypto;
 
-    public SecurityService(ICryptoProvider cryptoProvider, IHashProvider hashProvider)
+    public TokenService(ICryptoProvider crypto)
     {
-        _cryptoProvider = cryptoProvider;
-        _hashProvider = hashProvider;
+        _crypto = crypto;
     }
 
-    public string EncryptData(string plainText)
+    public string Encrypt(string plainText)
     {
-        return _cryptoProvider.Encrypt(plainText);
+        return _crypto.Encrypt(plainText);  // Returns "IV_Base64:EncryptedData_Base64"
     }
 
-    public string DecryptData(string encryptedText)
+    public string Decrypt(string encryptedText)
     {
-        return _cryptoProvider.Decrypt(encryptedText);
+        return _crypto.Decrypt(encryptedText);
+    }
+}
+```
+
+### Password Hashing (IHashProvider)
+
+```csharp
+using CryptoManager.Cryptography.Interfaces;
+
+public class AuthService
+{
+    private readonly IHashProvider _hash;
+
+    public AuthService(IHashProvider hash)
+    {
+        _hash = hash;
     }
 
     public string HashPassword(string password)
     {
-        return _hashProvider.ComputeHash(password);
+        return _hash.ComputeHash(password);  // SHA-512
     }
 
-    public bool VerifyPassword(string password, string hash)
+    public bool VerifyPassword(string password, string storedHash)
     {
-        return _hashProvider.VerifyHash(password, hash);
+        return _hash.VerifyHash(password, storedHash);
     }
 }
 ```
 
-## Integration with DapperExtension
+---
 
-CryptoManager works independently but can be used alongside DapperExtension:
+## Integration with CoreDAL
+
+`CryptoManager` handles entity field encryption while `CoreDAL` manages DB connections and stored procedure execution.
 
 ```csharp
 // Program.cs
-var builder = WebApplication.CreateBuilder(args);
-
-// Setup CryptoManager
-builder.Services.AddCryptoManager("my-encryption-key");
-
-// Get decrypted connection string
-var sp = builder.Services.BuildServiceProvider();
-var encryptor = sp.GetRequiredService<IConnectionStringEncryptor>();
-var connectionString = encryptor.GetDecryptedConnectionString("ConnectionStrings:Default");
-
-// Setup DapperExtension with decrypted connection string
-builder.Services.AddDapperProcedures(connectionString, DatabaseType.SqlServer);
-
-var app = builder.Build();
+builder.Services.AddCryptoManager("entity-encryption-key");  // entity field encryption
+builder.Services.AddCoreDAL(builder.Configuration);          // DB connections + conn string encryption
 ```
 
 ```csharp
-// Service using both packages
-public class UserService
-{
-    private readonly IProcedureExecutor _procedureExecutor;  // DapperExtension
-    private readonly IDataEncryptor _dataEncryptor;          // CryptoManager
+using CoreDAL.DataAccess.Executors;
+using CryptoManager.Data;
 
-    public UserService(IProcedureExecutor procedureExecutor, IDataEncryptor dataEncryptor)
+public class UserRepository
+{
+    private readonly IProcedureExecutor _executor;  // CoreDAL — stored procedure execution
+    private readonly IDataEncryptor _encryptor;     // CryptoManager — entity field encryption
+
+    public UserRepository(IProcedureExecutor executor, IDataEncryptor encryptor)
     {
-        _procedureExecutor = procedureExecutor;
-        _dataEncryptor = dataEncryptor;
+        _executor = executor;
+        _encryptor = encryptor;
     }
 
-    public async Task<User> GetEncryptedUser(int id)
+    public async Task<User?> GetUserAsync(int userId)
     {
-        // Execute stored procedure via DapperExtension
-        var result = await _procedureExecutor.ExecuteAsync<User, GetUserParameter>(
-            new GetUserParameter { UserId = id }
+        var results = await _executor.ExecuteAsync<User, GetUserParam>(
+            new GetUserParam { UserId = userId }
         );
-
-        // Decrypt sensitive data via CryptoManager
-        return _dataEncryptor.DecryptObject(result.Data);
+        var user = results.FirstOrDefault();
+        return user != null ? _encryptor.DecryptObject(user) : null;
     }
 }
 ```
+
+---
 
 ## Configuration Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `EncryptionKey` | string | Required | Encryption key (min 16 characters) |
-| `UseFixedIV` | bool | false | Use fixed IV (less secure) |
-| `FixedIV` | string | null | Fixed IV in Base64 (16 bytes) |
-| `EnableAutoConnectionStringEncryption` | bool | false | Auto-encrypt connection strings |
-| `ConnectionStringConfigPath` | string | null | Config path for connection string |
-| `AppSettingsPath` | string | "appsettings.json" | Path to appsettings file |
+| `EncryptionKey` | string | **Required** | AES-256 key (minimum 16 characters) |
+| `UseFixedIV` | bool | `false` | Use a fixed IV (not recommended for production) |
+| `FixedIV` | string? | `null` | Base64-encoded fixed IV (16 bytes, required when `UseFixedIV = true`) |
 
-## Supported Types for [Encrypted] Attribute
+---
 
-- `string`
-- `int`
-- `long`
-- `decimal`
-- `DateTime`
+## Supported Types for [Encrypted]
 
-## Security Considerations
+| Type | Example Use Case |
+|------|-----------------|
+| `string` | Email, phone, SSN, address |
+| `int` | Account numbers |
+| `long` | Card numbers |
+| `decimal` | Financial balances |
+| `DateTime` | Birth dates |
 
-1. **Key Management**: Never hardcode encryption keys in source code. Use environment variables or external key management systems.
+---
 
-2. **IV (Initialization Vector)**: By default, a random IV is generated for each encryption operation and stored with the encrypted data (`IV:EncryptedData` format). This is the recommended approach.
+## Algorithm Details
 
-3. **Connection String Security**: Encrypted connection strings use the prefix `ENC:` to differentiate from plaintext.
+| Property | Value |
+|----------|-------|
+| Encryption | AES-256-CBC |
+| Padding | PKCS7 |
+| Key Derivation | SHA256 |
+| IV | Random per operation, prepended to ciphertext (`IV_Base64:Data_Base64`) |
+| Hashing | SHA-512 |
+| Library | .NET BCL (`System.Security.Cryptography`) |
 
-4. **Algorithm Details**:
-   - Encryption: AES-256-CBC with PKCS7 padding
-   - Key Derivation: SHA256
-   - Hashing: SHA512
+> **Note**: `ICryptoProvider` ciphertext format is `IV_Base64:Data_Base64`.  
+> The `ENC:IV_Base64:Data_Base64` format used for connection strings is managed by `CoreDAL.Security`'s `IConnectionStringProtector`.
+
+---
 
 ## Error Handling
 
-CryptoManager uses a hierarchical exception system:
-
-- `CryptoException`: Base exception for all crypto operations
-- `EncryptionKeyException`: Issues with encryption keys
-- `InvalidEncryptedDataException`: Invalid encrypted data format
+| Exception | When Thrown |
+|-----------|-------------|
+| `CryptoException` | Base class for all crypto errors |
+| `EncryptionKeyException` | Key is missing or too short |
+| `InvalidEncryptedDataException` | Ciphertext does not match expected `IV:Data` format |
 
 ```csharp
 try
 {
-    var decrypted = _cryptoProvider.Decrypt(encryptedData);
+    var decrypted = _crypto.Decrypt(encryptedData);
 }
 catch (InvalidEncryptedDataException ex)
 {
-    // Handle invalid format
+    // Malformed ciphertext
+    _logger.LogError(ex, "Invalid encrypted data format.");
+}
+catch (EncryptionKeyException ex)
+{
+    // Key problem
+    _logger.LogError(ex, "Encryption key error.");
 }
 catch (CryptoException ex)
 {
-    // Handle general crypto errors
+    // General crypto error
+    _logger.LogError(ex, "Cryptography operation failed.");
 }
 ```
 
+---
+
 ## Performance
 
-- **Metadata Caching**: Reflection results are cached using `ConcurrentDictionary` for thread-safe, high-performance lookups
-- **Benchmark**: 1000 object encryption operations complete in < 100ms
-- **Cache Hit Rate**: > 99% for repeated type operations
+- **Metadata Caching**: Reflection results cached in `ConcurrentDictionary` — >99% cache hit rate for repeated types
+- **Benchmark**: 1,000 object encrypt/decrypt operations complete in <100ms
+
+---
+
+## Security Considerations
+
+1. **Key Management**: Never hardcode `EncryptionKey` in source code or commit it to Git.
+   - Development: [User Secrets](https://learn.microsoft.com/dotnet/core/tools/dotnet-user-secrets)
+   - Production: Environment variables or Azure Key Vault / AWS Secrets Manager
+
+2. **Column Size**: Encrypted values are significantly longer than plaintext. Use at least `VARCHAR(200)` or `NVARCHAR(MAX)` for encrypted columns.
+
+3. **Searching Encrypted Fields**: Encrypted columns cannot be searched with `LIKE` or `=`. Use a separate hash column for lookup or perform filtering in application code.
+
+4. **Key Backup**: Data encrypted with a lost key cannot be recovered.
+
+---
 
 ## License
 
 MIT License
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit pull requests or open issues.
-
-## Support
-
-For issues and questions, please use the GitHub issue tracker.
