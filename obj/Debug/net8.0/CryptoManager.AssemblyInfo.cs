@@ -12,14 +12,14 @@ using System.Reflection;
 
 [assembly: System.Reflection.AssemblyCompanyAttribute("Your Company")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
-[assembly: System.Reflection.AssemblyDescriptionAttribute(("A comprehensive cryptography management package for .NET 8.0 applications providi" +
-    "ng AES256 encryption, SHA512 hashing, connection string encryption, and attribut" +
-    "e-based data encryption."))]
-[assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.2.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.2+cdfe4e8ff9ecf1780c68a2eb7c582c7fea2194de")]
+[assembly: System.Reflection.AssemblyDescriptionAttribute(("A cryptography management package for .NET 8.0 applications providing AES256 encr" +
+    "yption, SHA512 hashing, and attribute-based data encryption. Connection string e" +
+    "ncryption has moved to CoreDAL."))]
+[assembly: System.Reflection.AssemblyFileVersionAttribute("2.0.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2.0.0+8573033722cce06f2859d12b36e0325b080a671b")]
 [assembly: System.Reflection.AssemblyProductAttribute("CryptoManager")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CryptoManager")]
-[assembly: System.Reflection.AssemblyVersionAttribute("1.0.2.0")]
+[assembly: System.Reflection.AssemblyVersionAttribute("2.0.0.0")]
 [assembly: System.Reflection.AssemblyMetadataAttribute("RepositoryUrl", "https://github.com/yourusername/CryptoManager")]
 
 // MSBuild WriteCodeFragment 클래스에서 생성되었습니다.

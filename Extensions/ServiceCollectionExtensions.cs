@@ -1,6 +1,4 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using CryptoManager.ConnectionString;
 using CryptoManager.Core.Options;
 using CryptoManager.Cryptography.Implementations;
 using CryptoManager.Cryptography.Interfaces;
@@ -10,6 +8,8 @@ namespace CryptoManager.Extensions;
 
 /// <summary>
 /// Extension methods for configuring CryptoManager services in an IServiceCollection.
+/// CryptoManager v2.0: Pure entity encryption library. Connection string encryption
+/// has moved to CoreDAL.Security (IConnectionStringProtector).
 /// </summary>
 public static class ServiceCollectionExtensions
 {
@@ -36,36 +36,6 @@ public static class ServiceCollectionExtensions
         };
 
         configureOptions?.Invoke(options);
-        options.Validate();
-
-        return RegisterServices(services, options);
-    }
-
-    /// <summary>
-    /// Adds CryptoManager services to the specified IServiceCollection using configuration.
-    /// </summary>
-    /// <param name="services">The IServiceCollection to add services to.</param>
-    /// <param name="configuration">The IConfiguration containing crypto options.</param>
-    /// <param name="sectionName">The configuration section name (default: "CryptoOptions").</param>
-    /// <returns>The IServiceCollection for chaining.</returns>
-    public static IServiceCollection AddCryptoManager(
-        this IServiceCollection services,
-        IConfiguration configuration,
-        string sectionName = "CryptoOptions")
-    {
-        if (configuration == null)
-        {
-            throw new ArgumentNullException(nameof(configuration));
-        }
-
-        var options = configuration.GetSection(sectionName).Get<CryptoOptions>();
-        if (options == null)
-        {
-            throw new InvalidOperationException(
-                $"Failed to bind configuration section '{sectionName}' to CryptoOptions. " +
-                "Ensure the section exists in your appsettings.json.");
-        }
-
         options.Validate();
 
         return RegisterServices(services, options);
@@ -104,23 +74,11 @@ public static class ServiceCollectionExtensions
     /// </summary>
     private static IServiceCollection RegisterServices(IServiceCollection services, CryptoOptions options)
     {
-        // Register options as singleton
         services.AddSingleton(options);
-
-        // Register crypto provider as singleton
         services.AddSingleton<ICryptoProvider, AesCryptoProvider>();
-
-        // Register hash provider as singleton
         services.AddSingleton<IHashProvider, ShaHashProvider>();
-
-        // Register encrypted property registry as singleton (for caching)
         services.AddSingleton<EncryptedPropertyRegistry>();
-
-        // Register data encryptor as scoped (works with request-scoped data)
         services.AddScoped<IDataEncryptor, DataEncryptor>();
-
-        // Register connection string encryptor as scoped
-        services.AddScoped<IConnectionStringEncryptor, ConnectionStringEncryptor>();
 
         return services;
     }

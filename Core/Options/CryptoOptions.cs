@@ -27,25 +27,6 @@ public class CryptoOptions
     public string? FixedIV { get; set; }
 
     /// <summary>
-    /// Gets or sets whether to automatically encrypt connection strings on first run.
-    /// When enabled, plaintext connection strings will be encrypted and saved back to appsettings.json.
-    /// </summary>
-    public bool EnableAutoConnectionStringEncryption { get; set; } = false;
-
-    /// <summary>
-    /// Gets or sets the configuration path for the connection string to auto-encrypt.
-    /// Example: "ConnectionStrings:Default"
-    /// Only used when EnableAutoConnectionStringEncryption is true.
-    /// </summary>
-    public string? ConnectionStringConfigPath { get; set; }
-
-    /// <summary>
-    /// Gets or sets the path to the appsettings.json file.
-    /// If not specified, defaults to "appsettings.json" in the application's base directory.
-    /// </summary>
-    public string? AppSettingsPath { get; set; }
-
-    /// <summary>
     /// Validates the crypto options and throws exceptions if invalid.
     /// </summary>
     /// <exception cref="EncryptionKeyException">Thrown when EncryptionKey is missing or too short.</exception>
@@ -80,11 +61,6 @@ public class CryptoOptions
             {
                 throw new EncryptionKeyException("FixedIV must be a valid Base64 encoded string.");
             }
-        }
-
-        if (EnableAutoConnectionStringEncryption && string.IsNullOrWhiteSpace(ConnectionStringConfigPath))
-        {
-            throw new EncryptionKeyException("ConnectionStringConfigPath is required when EnableAutoConnectionStringEncryption is true.");
         }
     }
 }
