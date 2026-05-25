@@ -8,7 +8,7 @@
 
     <!-- NuGet Package Information -->
     <PackageId>CryptoManager</PackageId>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Authors>Your Name</Authors>
     <Company>Your Company</Company>
     <Description>A cryptography management package for .NET 8.0 applications providing AES256 encryption, SHA512 hashing, and attribute-based data encryption. Connection string encryption has moved to CoreDAL.</Description>
